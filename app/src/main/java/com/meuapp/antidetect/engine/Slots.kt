@@ -12,6 +12,7 @@ import kotlinx.serialization.json.Json
 
 object Slots {
     const val EXTRA_PROFILE = "profile_json"
+    const val EXTRA_RELAUNCH = "relaunch_json"
 
     private val classes = listOf(
         BrowserSlot0::class.java, BrowserSlot1::class.java, BrowserSlot2::class.java,

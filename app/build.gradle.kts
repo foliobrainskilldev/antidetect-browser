@@ -73,3 +73,9 @@ configurations.all {
         force("org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.0.21")
     }
 }
+
+android {
+    packaging {
+        jniLibs { useLegacyPackaging = true }
+    }
+}

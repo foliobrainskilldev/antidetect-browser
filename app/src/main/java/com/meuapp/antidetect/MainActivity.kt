@@ -15,7 +15,9 @@ import com.meuapp.antidetect.engine.Slots
 import com.meuapp.antidetect.ui.ProfileAdapter
 import com.meuapp.antidetect.ui.ProfileEditActivity
 import com.meuapp.antidetect.ui.applySystemBarsPadding
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.Json
 
 class MainActivity : AppCompatActivity() {
 
@@ -51,6 +53,24 @@ class MainActivity : AppCompatActivity() {
                     b.tvEmpty.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
                 }
             }
+        }
+
+        handleRelaunch(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleRelaunch(intent)
+    }
+
+    /** Um slot ocupado reiniciou o próprio processo: relança o perfil pedido. */
+    private fun handleRelaunch(i: Intent?) {
+        val json = i?.getStringExtra(Slots.EXTRA_RELAUNCH) ?: return
+        i.removeExtra(Slots.EXTRA_RELAUNCH)
+        val p = Json.decodeFromString(Profile.serializer(), json)
+        lifecycleScope.launch {
+            delay(2000) // espera o processo antigo morrer
+            Slots.launch(this@MainActivity, p)
         }
     }
 
