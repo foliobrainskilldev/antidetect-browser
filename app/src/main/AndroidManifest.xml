@@ -2,9 +2,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <application
+        android:name=".App"
         android:label="Antidetect"
+        android:allowBackup="false"
         android:theme="@style/Theme.Material3.DayNight.NoActionBar"
         android:usesCleartextTraffic="true">
 
@@ -16,5 +19,27 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".ui.ProfileEditActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- 5 slots = 5 processos independentes (um runtime Gecko cada) -->
+        <activity android:name=".ui.BrowserSlot0" android:exported="false"
+            android:process=":slot0" android:taskAffinity=".slot0" android:launchMode="singleTask"
+            android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout|uiMode" />
+        <activity android:name=".ui.BrowserSlot1" android:exported="false"
+            android:process=":slot1" android:taskAffinity=".slot1" android:launchMode="singleTask"
+            android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout|uiMode" />
+        <activity android:name=".ui.BrowserSlot2" android:exported="false"
+            android:process=":slot2" android:taskAffinity=".slot2" android:launchMode="singleTask"
+            android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout|uiMode" />
+        <activity android:name=".ui.BrowserSlot3" android:exported="false"
+            android:process=":slot3" android:taskAffinity=".slot3" android:launchMode="singleTask"
+            android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout|uiMode" />
+        <activity android:name=".ui.BrowserSlot4" android:exported="false"
+            android:process=":slot4" android:taskAffinity=".slot4" android:launchMode="singleTask"
+            android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout|uiMode" />
     </application>
 </manifest>
