@@ -23,6 +23,7 @@ object GeckoHost {
         // Fuso horário: variável TZ do processo, antes do Gecko iniciar
         if (p.timezone.isNotBlank()) {
             runCatching { Os.setenv("TZ", p.timezone, true) }
+            runCatching { java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone(p.timezone)) }
         }
 
         // SOCKS5 com login: relay local faz a autenticação
@@ -40,6 +41,10 @@ object GeckoHost {
             .remoteDebuggingEnabled(false)
             .javaScriptEnabled(true)
         if (p.language.isNotBlank()) sb.locales(arrayOf(p.language))
+
+        if (p.timezone.isNotBlank()) {
+            sb.extras(android.os.Bundle().apply { putString("env0", "TZ=${p.timezone}") })
+        }
 
         val rt = GeckoRuntime.create(ctx, sb.build())
         runtime = rt
