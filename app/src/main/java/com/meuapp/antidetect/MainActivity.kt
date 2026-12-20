@@ -79,7 +79,10 @@ class MainActivity : AppCompatActivity() {
             .setTitle("Excluir perfil")
             .setMessage("Excluir \"${p.name}\"?")
             .setPositiveButton("Excluir") { _, _ ->
-                lifecycleScope.launch { db.profileDao().delete(p) }
+                lifecycleScope.launch {
+                    db.profileDao().delete(p)
+                    java.io.File(filesDir, "gecko/${p.uid}").deleteRecursively()
+                }
             }
             .setNegativeButton("Cancelar", null)
             .show()

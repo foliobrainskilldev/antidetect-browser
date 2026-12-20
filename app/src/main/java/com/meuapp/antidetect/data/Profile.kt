@@ -3,6 +3,7 @@ package com.meuapp.antidetect.data
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 import java.util.UUID
 
 @Serializable
@@ -25,8 +26,15 @@ data class Profile(
     val timezone: String = "",
     val language: String = "",
     val blockWebRtc: Boolean = true,
-    val resistFingerprinting: Boolean = true
+    val resistFingerprinting: Boolean = false,
+
+    // Identidade de dispositivo (JSON de Identity), fixa por perfil
+    val identityJson: String = ""
 ) {
-    /** ID de isolamento de storage (cookies, cache, localStorage) no GeckoView */
+    /** ID de isolamento de storage no GeckoView */
     val contextId: String get() = "p_" + uid.replace("-", "")
+
+    fun identity(): Identity? =
+        if (identityJson.isBlank()) null
+        else runCatching { Json.decodeFromString(Identity.serializer(), identityJson) }.getOrNull()
 }

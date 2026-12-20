@@ -34,7 +34,8 @@ class ProfileAdapter(
             if (p.resistFingerprinting) add("RFP")
             if (p.blockWebRtc) add("WebRTC bloqueado")
         }.joinToString(" • ")
-        h.b.tvInfo.text = listOf(proxy, flags).filter { it.isNotEmpty() }.joinToString("\n")
+        val dev = p.identity()?.let { "${it.brand} ${it.model} • Android ${it.androidVersion}" } ?: ""
+        h.b.tvInfo.text = listOf(dev, proxy, flags).filter { it.isNotEmpty() }.joinToString("\n")
 
         h.b.btnStart.setOnClickListener { onStart(p) }
         h.b.btnEdit.setOnClickListener { onEdit(p) }

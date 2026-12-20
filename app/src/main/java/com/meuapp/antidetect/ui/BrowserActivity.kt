@@ -86,13 +86,6 @@ open class BrowserActivity : AppCompatActivity() {
         runtime = GeckoHost.runtimeFor(applicationContext, p)
         ready = true
 
-        if (p.proxyType == "SOCKS5" && p.proxyUser.isNotEmpty()) {
-            Toast.makeText(
-                this,
-                "SOCKS5 com usuário/senha só funciona na Fase 4. Por ora pode falhar.",
-                Toast.LENGTH_LONG
-            ).show()
-        }
         newTab(p.startUrl)
     }
 
@@ -122,7 +115,10 @@ open class BrowserActivity : AppCompatActivity() {
 
     private fun createSession(): GeckoSession {
         val sb = GeckoSessionSettings.Builder().contextId(profile.contextId)
-        if (profile.userAgent.isNotBlank()) sb.userAgentOverride(profile.userAgent)
+        val ua = profile.userAgent.ifBlank {
+            if (profile.resistFingerprinting) "" else profile.identity()?.userAgent.orEmpty()
+        }
+        if (ua.isNotBlank()) sb.userAgentOverride(ua)
         return GeckoSession(sb.build())
     }
 

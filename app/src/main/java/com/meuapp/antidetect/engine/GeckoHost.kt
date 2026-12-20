@@ -1,15 +1,13 @@
 package com.meuapp.antidetect.engine
 
 import android.content.Context
+import android.system.Os
 import com.meuapp.antidetect.data.Profile
 import org.mozilla.geckoview.GeckoRuntime
 import org.mozilla.geckoview.GeckoRuntimeSettings
 import java.io.File
 
-/**
- * Um GeckoRuntime por PROCESSO. Cada processo (slot) serve um único perfil,
- * com pasta de perfil Gecko própria.
- */
+/** Um GeckoRuntime por PROCESSO, cada processo servindo um único perfil. */
 object GeckoHost {
     @Volatile private var runtime: GeckoRuntime? = null
 
@@ -22,12 +20,23 @@ object GeckoHost {
     fun runtimeFor(ctx: Context, p: Profile): GeckoRuntime {
         runtime?.let { return it }
 
+        // Fuso horário: variável TZ do processo, antes do Gecko iniciar
+        if (p.timezone.isNotBlank()) {
+            runCatching { Os.setenv("TZ", p.timezone, true) }
+        }
+
+        // SOCKS5 com login: relay local faz a autenticação
+        var socksLocal: Int? = null
+        if (p.proxyType == "SOCKS5" && p.proxyUser.isNotEmpty()) {
+            socksLocal = Socks5Relay(p.proxyHost, p.proxyPort, p.proxyUser, p.proxyPass).start()
+        }
+
         val dir = File(ctx.filesDir, "gecko/${p.uid}").apply { mkdirs() }
-        File(dir, "user.js").writeText(UserJs.build(p))
+        File(dir, "user.js").writeText(UserJs.build(p, socksLocal))
 
         val sb = GeckoRuntimeSettings.Builder()
             .arguments(arrayOf("-profile", dir.absolutePath))
-            .aboutConfigEnabled(true) // útil para conferir prefs; remova no final
+            .aboutConfigEnabled(true)
             .remoteDebuggingEnabled(false)
             .javaScriptEnabled(true)
         if (p.language.isNotBlank()) sb.locales(arrayOf(p.language))
