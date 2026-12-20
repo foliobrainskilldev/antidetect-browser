@@ -183,7 +183,8 @@ open class BrowserActivity : AppCompatActivity() {
         val t = input.trim()
         if (t.isEmpty()) return
         val url = when {
-            t.contains("://") || t.startsWith("about:") -> t
+            t.contains("://") || t.startsWith("about:") ||
+                t.startsWith("data:") || t.startsWith("view-source:") -> t
             !t.contains(' ') && t.contains('.') -> "https://$t"
             else -> "https://duckduckgo.com/?q=" + URLEncoder.encode(t, "UTF-8")
         }
