@@ -86,7 +86,7 @@ open class BrowserActivity : AppCompatActivity() {
         runtime = GeckoHost.runtimeFor(applicationContext, p)
         ready = true
 
-        newTab(p.startUrl)
+        GeckoHost.installExtension(runtime, p) { newTab(p.startUrl) }
     }
 
     /** Slot ocupado por outro perfil: reinicia o processo e relança pelo MainActivity. */
